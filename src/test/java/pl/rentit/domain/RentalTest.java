@@ -6,6 +6,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import pl.rentit.domain.InvalidDomainDataException;
 class RentalTest {
 
     private Customer createCustomer() {
@@ -157,5 +158,36 @@ class RentalTest {
                 IllegalStateException.class,
                 rental::cancel
         );
+    }
+
+    @Test
+    void shouldRejectPricingStrategyReturningNull() {
+        Customer testCustomer = new Customer(
+                "Jan",
+                "Kowalski",
+                "jan.test@example.com"
+        );
+
+        Equipment testEquipment = new Equipment(
+                "Laptop Lenovo",
+                EquipmentCategory.LAPTOP,
+                Money.of("100.00")
+        );
+
+        RentalPeriod testPeriod = new RentalPeriod(
+                LocalDate.of(2027, 1, 10),
+                LocalDate.of(2027, 1, 12)
+        );
+
+        assertThrows(InvalidDomainDataException.class, () ->
+                Rental.create(
+                        testCustomer,
+                        testEquipment,
+                        testPeriod,
+                        (item, rentalPeriod) -> null
+                )
+        );
+
+        assertTrue(testEquipment.isAvailable());
     }
 }

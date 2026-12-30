@@ -88,9 +88,9 @@ public class Rental implements Identifiable {
                 period
         );
 
-        if (totalCost == null) {
+        if (totalCost == null || totalCost.amount().signum() < 0) {
             throw new InvalidDomainDataException(
-                    "Strategia cenowa nie może zwrócić pustej kwoty."
+                    "Strategia cenowa musi zwrócić prawidłową, nieujemną kwotę."
             );
         }
 
