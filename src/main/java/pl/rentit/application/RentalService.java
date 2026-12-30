@@ -89,8 +89,7 @@ public class RentalService {
 
         rental.complete(returnDate);
 
-        equipmentRepository.save(rental.getEquipment());
-        rentalRepository.save(rental);
+        saveRentalAndEquipment(rental);
     }
 
     public void cancelRental(UUID rentalId) {
@@ -98,8 +97,7 @@ public class RentalService {
 
         rental.cancel();
 
-        equipmentRepository.save(rental.getEquipment());
-        rentalRepository.save(rental);
+        saveRentalAndEquipment(rental);
     }
 
     public List<Rental> getAllRentals() {
@@ -119,5 +117,10 @@ public class RentalService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Nie znaleziono wypożyczenia."
                 ));
+    }
+
+    private void saveRentalAndEquipment(Rental rental) {
+        equipmentRepository.save(rental.getEquipment());
+        rentalRepository.save(rental);
     }
 }
