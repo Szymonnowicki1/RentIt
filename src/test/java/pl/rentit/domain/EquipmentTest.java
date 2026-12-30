@@ -96,4 +96,21 @@ class EquipmentTest {
                 Money.of("50.00")
         );
     }
+
+
+    @Test
+    void shouldAllowReturningEquipmentFromMaintenanceToAvailable() {
+        Equipment equipment = new Equipment(
+                "Laptop Lenovo",
+                EquipmentCategory.LAPTOP,
+                Money.of("100.00")
+        );
+
+        equipment.markAsMaintenance();
+
+        equipment.markAsAvailable();
+
+        assertEquals(EquipmentStatus.AVAILABLE, equipment.getStatus());
+    }
+
 }
