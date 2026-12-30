@@ -2,7 +2,7 @@ package pl.rentit.domain;
 
 import java.util.UUID;
 
-public class Customer {
+public class Customer implements Identifiable {
 
     private final UUID id;
     private final String firstName;

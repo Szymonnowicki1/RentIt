@@ -6,22 +6,16 @@ import pl.rentit.domain.RentalRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
 public class RentalRepositoryInMemory implements RentalRepository {
 
-    private final Map<UUID, Rental> rentals = new HashMap<>();
+    private final HashMap<UUID, Rental> rentals = new HashMap<>();
 
     @Override
     public void save(Rental rental) {
-        if (rental == null) {
-            throw new IllegalArgumentException(
-                    "Wypożyczenie nie może być puste."
-            );
-        }
-
+        rental = EntityValidator.requireValid(rental);
         rentals.put(rental.getId(), rental);
     }
 
@@ -44,14 +38,14 @@ public class RentalRepositoryInMemory implements RentalRepository {
 
     @Override
     public List<Rental> findByCustomerId(UUID customerId) {
-        if (customerId == null) {
-            return List.of();
-        }
-
         return rentals.values().stream()
                 .filter(rental ->
                         rental.getCustomer().getId().equals(customerId)
                 )
                 .toList();
+    }
+
+    public void deleteById(UUID id) {
+        rentals.remove(id);
     }
 }

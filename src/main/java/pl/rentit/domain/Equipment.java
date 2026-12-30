@@ -2,7 +2,7 @@ package pl.rentit.domain;
 
 import java.util.UUID;
 
-public class Equipment {
+public class Equipment implements Identifiable {
 
     private final UUID id;
     private final String name;

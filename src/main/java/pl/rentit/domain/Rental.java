@@ -3,7 +3,7 @@ package pl.rentit.domain;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public class Rental {
+public class Rental implements Identifiable {
 
     private final UUID id;
     private final Customer customer;
