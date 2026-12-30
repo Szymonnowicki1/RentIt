@@ -181,4 +181,27 @@ class RentalServiceTest {
                 rentalService.getCustomerRentalHistory(UUID.randomUUID()).isEmpty()
         );
     }
+
+
+    @Test
+    void shouldUseCustomPricingStrategy() {
+        RentalService customPricingService = new RentalService(
+                customerRepository,
+                equipmentRepository,
+                rentalRepository,
+                (item, period) -> Money.of("50.00")
+        );
+
+        Rental rental = customPricingService.rentEquipment(
+                customer.getId(),
+                equipment.getId(),
+                createPeriod()
+        );
+
+        assertEquals(
+                Money.of("50.00"),
+                rental.getTotalCost()
+        );
+    }
+
 }

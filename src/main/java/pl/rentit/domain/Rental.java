@@ -17,16 +17,14 @@ public class Rental {
     private Rental(
             Customer customer,
             Equipment equipment,
-            RentalPeriod period) {
+            RentalPeriod period,
+            Money totalCost) {
 
         this.id = UUID.randomUUID();
         this.customer = customer;
         this.equipment = equipment;
         this.period = period;
-
-        this.totalCost = equipment.getDailyRate()
-                .multiply(period.getDays());
-
+        this.totalCost = totalCost;
         this.status = RentalStatus.ACTIVE;
     }
 
@@ -34,6 +32,20 @@ public class Rental {
             Customer customer,
             Equipment equipment,
             RentalPeriod period) {
+
+        return create(
+                customer,
+                equipment,
+                period,
+                new StandardRentalPricingStrategy()
+        );
+    }
+
+    public static Rental create(
+            Customer customer,
+            Equipment equipment,
+            RentalPeriod period,
+            RentalPricingStrategy pricingStrategy) {
 
         if (customer == null) {
             throw new InvalidDomainDataException(
@@ -65,9 +77,31 @@ public class Rental {
             );
         }
 
+        if (pricingStrategy == null) {
+            throw new InvalidDomainDataException(
+                    "Strategia cenowa jest wymagana."
+            );
+        }
+
+        Money totalCost = pricingStrategy.calculateTotal(
+                equipment,
+                period
+        );
+
+        if (totalCost == null) {
+            throw new InvalidDomainDataException(
+                    "Strategia cenowa nie może zwrócić pustej kwoty."
+            );
+        }
+
         equipment.markAsRented();
 
-        return new Rental(customer, equipment, period);
+        return new Rental(
+                customer,
+                equipment,
+                period,
+                totalCost
+        );
     }
 
     public void complete(LocalDate returnDate) {

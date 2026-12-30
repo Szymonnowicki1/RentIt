@@ -4,9 +4,12 @@ import pl.rentit.domain.Customer;
 import pl.rentit.domain.CustomerRepository;
 import pl.rentit.domain.Equipment;
 import pl.rentit.domain.EquipmentRepository;
+import pl.rentit.domain.InvalidDomainDataException;
 import pl.rentit.domain.Rental;
 import pl.rentit.domain.RentalPeriod;
+import pl.rentit.domain.RentalPricingStrategy;
 import pl.rentit.domain.RentalRepository;
+import pl.rentit.domain.StandardRentalPricingStrategy;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -17,23 +20,40 @@ public class RentalService {
     private final CustomerRepository customerRepository;
     private final EquipmentRepository equipmentRepository;
     private final RentalRepository rentalRepository;
+    private final RentalPricingStrategy pricingStrategy;
 
     public RentalService(
             CustomerRepository customerRepository,
             EquipmentRepository equipmentRepository,
             RentalRepository rentalRepository) {
 
+        this(
+                customerRepository,
+                equipmentRepository,
+                rentalRepository,
+                new StandardRentalPricingStrategy()
+        );
+    }
+
+    public RentalService(
+            CustomerRepository customerRepository,
+            EquipmentRepository equipmentRepository,
+            RentalRepository rentalRepository,
+            RentalPricingStrategy pricingStrategy) {
+
         if (customerRepository == null
                 || equipmentRepository == null
-                || rentalRepository == null) {
-            throw new IllegalArgumentException(
-                    "Wszystkie repozytoria są wymagane."
+                || rentalRepository == null
+                || pricingStrategy == null) {
+            throw new InvalidDomainDataException(
+                    "Wszystkie repozytoria i strategia cenowa są wymagane."
             );
         }
 
         this.customerRepository = customerRepository;
         this.equipmentRepository = equipmentRepository;
         this.rentalRepository = rentalRepository;
+        this.pricingStrategy = pricingStrategy;
     }
 
     public Rental rentEquipment(
@@ -54,7 +74,8 @@ public class RentalService {
         Rental rental = Rental.create(
                 customer,
                 equipment,
-                period
+                period,
+                pricingStrategy
         );
 
         rentalRepository.save(rental);
@@ -64,10 +85,7 @@ public class RentalService {
     }
 
     public void returnEquipment(UUID rentalId, LocalDate returnDate) {
-        Rental rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Nie znaleziono wypożyczenia."
-                ));
+        Rental rental = findRental(rentalId);
 
         rental.complete(returnDate);
 
@@ -76,10 +94,7 @@ public class RentalService {
     }
 
     public void cancelRental(UUID rentalId) {
-        Rental rental = rentalRepository.findById(rentalId)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Nie znaleziono wypożyczenia."
-                ));
+        Rental rental = findRental(rentalId);
 
         rental.cancel();
 
@@ -97,5 +112,12 @@ public class RentalService {
 
     public List<Rental> getCustomerRentalHistory(UUID customerId) {
         return rentalRepository.findByCustomerId(customerId);
+    }
+
+    private Rental findRental(UUID rentalId) {
+        return rentalRepository.findById(rentalId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Nie znaleziono wypożyczenia."
+                ));
     }
 }
