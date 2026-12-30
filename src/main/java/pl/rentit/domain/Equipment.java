@@ -53,9 +53,10 @@ public class Equipment implements Identifiable {
     }
 
     public void markAsAvailable() {
-        if (status != EquipmentStatus.RENTED) {
+        if (status != EquipmentStatus.RENTED
+                && status != EquipmentStatus.MAINTENANCE) {
             throw new InvalidEquipmentStateException(
-                    "Sprzęt nie jest aktualnie wypożyczony."
+                    "Sprzęt nie jest wypożyczony ani w konserwacji."
             );
         }
 
