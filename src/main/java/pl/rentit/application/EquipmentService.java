@@ -3,6 +3,8 @@ package pl.rentit.application;
 import pl.rentit.domain.Equipment;
 import pl.rentit.domain.EquipmentCategory;
 import pl.rentit.domain.EquipmentRepository;
+import pl.rentit.domain.EquipmentSpecification;
+import pl.rentit.domain.InvalidDomainDataException;
 import pl.rentit.domain.Money;
 
 import java.util.List;
@@ -14,7 +16,7 @@ public class EquipmentService {
 
     public EquipmentService(EquipmentRepository equipmentRepository) {
         if (equipmentRepository == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Repozytorium sprzętu jest wymagane."
             );
         }
@@ -51,6 +53,21 @@ public class EquipmentService {
 
     public List<Equipment> getAvailableEquipment() {
         return equipmentRepository.findAvailable();
+    }
+
+    public List<Equipment> searchAvailableEquipment(
+            EquipmentSpecification specification) {
+
+        if (specification == null) {
+            throw new InvalidDomainDataException(
+                    "Specyfikacja wyszukiwania jest wymagana."
+            );
+        }
+
+        return equipmentRepository.findAvailable()
+                .stream()
+                .filter(specification::isSatisfiedBy)
+                .toList();
     }
 
     public void removeEquipment(UUID id) {

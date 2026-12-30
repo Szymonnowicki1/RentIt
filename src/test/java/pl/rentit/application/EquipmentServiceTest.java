@@ -1,12 +1,16 @@
+
 package pl.rentit.application;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import pl.rentit.domain.Equipment;
 import pl.rentit.domain.EquipmentCategory;
+import pl.rentit.domain.EquipmentSpecification;
+import pl.rentit.domain.InvalidDomainDataException;
 import pl.rentit.domain.Money;
 import pl.rentit.infrastructure.EquipmentRepositoryInMemory;
 
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -133,5 +137,87 @@ class EquipmentServiceTest {
     void shouldReturnEmptyListWhenThereIsNoEquipment() {
         assertTrue(equipmentService.getAllEquipment().isEmpty());
         assertTrue(equipmentService.getAvailableEquipment().isEmpty());
+    }
+
+    @Test
+    void shouldFindAvailableLaptopsWithinMaximumDailyRate() {
+        Equipment cheapLaptop = equipmentService.addEquipment(
+                "Laptop Lenovo",
+                EquipmentCategory.LAPTOP,
+                Money.of("80.00")
+        );
+
+        equipmentService.addEquipment(
+                "Laptop Dell",
+                EquipmentCategory.LAPTOP,
+                Money.of("150.00")
+        );
+
+        equipmentService.addEquipment(
+                "Canon EOS",
+                EquipmentCategory.CAMERA,
+                Money.of("70.00")
+        );
+
+        Equipment rentedLaptop = equipmentService.addEquipment(
+                "Laptop HP",
+                EquipmentCategory.LAPTOP,
+                Money.of("60.00")
+        );
+
+        rentedLaptop.markAsRented();
+
+        EquipmentSpecification specification =
+                EquipmentSpecification.hasCategory(EquipmentCategory.LAPTOP)
+                        .and(EquipmentSpecification.hasMaximumDailyRate(
+                                Money.of("100.00")
+                        ));
+
+        List<Equipment> results =
+                equipmentService.searchAvailableEquipment(specification);
+
+        assertEquals(1, results.size());
+        assertTrue(results.contains(cheapLaptop));
+    }
+
+    @Test
+    void shouldReturnEquipmentMatchingEitherSpecification() {
+        Equipment laptop = equipmentService.addEquipment(
+                "Laptop Lenovo",
+                EquipmentCategory.LAPTOP,
+                Money.of("120.00")
+        );
+
+        Equipment camera = equipmentService.addEquipment(
+                "Canon EOS",
+                EquipmentCategory.CAMERA,
+                Money.of("80.00")
+        );
+
+        equipmentService.addEquipment(
+                "PlayStation 5",
+                EquipmentCategory.CONSOLE,
+                Money.of("150.00")
+        );
+
+        EquipmentSpecification specification =
+                EquipmentSpecification.hasCategory(EquipmentCategory.LAPTOP)
+                        .or(EquipmentSpecification.hasCategory(
+                                EquipmentCategory.CAMERA
+                        ));
+
+        List<Equipment> results =
+                equipmentService.searchAvailableEquipment(specification);
+
+        assertEquals(2, results.size());
+        assertTrue(results.contains(laptop));
+        assertTrue(results.contains(camera));
+    }
+
+    @Test
+    void shouldRejectNullSpecification() {
+        assertThrows(InvalidDomainDataException.class, () ->
+                equipmentService.searchAvailableEquipment(null)
+        );
     }
 }
