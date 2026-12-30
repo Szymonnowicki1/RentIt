@@ -7,13 +7,13 @@ public record Money(BigDecimal amount) {
 
     public Money {
         if (amount == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Kwota nie może być pusta."
             );
         }
 
         if (amount.signum() < 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Kwota nie może być ujemna."
             );
         }
@@ -27,7 +27,7 @@ public record Money(BigDecimal amount) {
 
     public Money multiply(long multiplier) {
         if (multiplier < 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Mnożnik nie może być ujemny."
             );
         }
@@ -38,6 +38,12 @@ public record Money(BigDecimal amount) {
     }
 
     public Money add(Money other) {
+        if (other == null) {
+            throw new InvalidDomainDataException(
+                    "Kwota do dodania nie może być pusta."
+            );
+        }
+
         return new Money(amount.add(other.amount));
     }
 }

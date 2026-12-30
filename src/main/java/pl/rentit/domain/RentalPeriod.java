@@ -9,13 +9,13 @@ public record RentalPeriod(
 
     public RentalPeriod {
         if (startDate == null || endDate == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Daty wypożyczenia są wymagane."
             );
         }
 
         if (endDate.isBefore(startDate)) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Data zakończenia nie może być wcześniejsza od rozpoczęcia."
             );
         }
@@ -23,7 +23,7 @@ public record RentalPeriod(
         long days = ChronoUnit.DAYS.between(startDate, endDate) + 1;
 
         if (days > 30) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Maksymalny okres wypożyczenia wynosi 30 dni."
             );
         }

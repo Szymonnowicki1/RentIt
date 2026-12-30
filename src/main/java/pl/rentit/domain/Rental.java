@@ -36,31 +36,31 @@ public class Rental {
             RentalPeriod period) {
 
         if (customer == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Klient jest wymagany."
             );
         }
 
         if (!customer.isActive()) {
-            throw new IllegalStateException(
+            throw new InvalidRentalStateException(
                     "Nieaktywny klient nie może wypożyczyć sprzętu."
             );
         }
 
         if (equipment == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Sprzęt jest wymagany."
             );
         }
 
         if (!equipment.isAvailable()) {
-            throw new IllegalStateException(
+            throw new InvalidRentalStateException(
                     "Sprzęt nie jest dostępny."
             );
         }
 
         if (period == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Okres wypożyczenia jest wymagany."
             );
         }
@@ -72,19 +72,19 @@ public class Rental {
 
     public void complete(LocalDate returnDate) {
         if (status != RentalStatus.ACTIVE) {
-            throw new IllegalStateException(
+            throw new InvalidRentalStateException(
                     "Można zakończyć tylko aktywne wypożyczenie."
             );
         }
 
         if (returnDate == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Data zwrotu jest wymagana."
             );
         }
 
         if (returnDate.isBefore(period.startDate())) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Data zwrotu nie może być wcześniejsza od rozpoczęcia."
             );
         }
@@ -97,7 +97,7 @@ public class Rental {
 
     public void cancel() {
         if (status != RentalStatus.ACTIVE) {
-            throw new IllegalStateException(
+            throw new InvalidRentalStateException(
                     "Można anulować tylko aktywne wypożyczenie."
             );
         }

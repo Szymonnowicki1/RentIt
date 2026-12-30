@@ -17,20 +17,20 @@ public class Equipment {
             Money dailyRate) {
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Nazwa sprzętu nie może być pusta."
             );
         }
 
         if (category == null) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Kategoria sprzętu jest wymagana."
             );
         }
 
         if (dailyRate == null ||
                 dailyRate.amount().signum() <= 0) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Cena za dzień musi być większa od zera."
             );
         }
@@ -44,7 +44,7 @@ public class Equipment {
 
     public void markAsRented() {
         if (status != EquipmentStatus.AVAILABLE) {
-            throw new IllegalStateException(
+            throw new InvalidEquipmentStateException(
                     "Sprzęt nie jest dostępny do wypożyczenia."
             );
         }
@@ -54,7 +54,7 @@ public class Equipment {
 
     public void markAsAvailable() {
         if (status != EquipmentStatus.RENTED) {
-            throw new IllegalStateException(
+            throw new InvalidEquipmentStateException(
                     "Sprzęt nie jest aktualnie wypożyczony."
             );
         }
@@ -64,7 +64,7 @@ public class Equipment {
 
     public void markAsMaintenance() {
         if (status != EquipmentStatus.AVAILABLE) {
-            throw new IllegalStateException(
+            throw new InvalidEquipmentStateException(
                     "Nie można zmienić statusu sprzętu."
             );
         }

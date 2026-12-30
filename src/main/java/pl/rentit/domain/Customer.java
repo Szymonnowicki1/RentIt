@@ -20,7 +20,7 @@ public class Customer {
 
     private String validateName(String value, String fieldName) {
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     fieldName + " nie może być puste."
             );
         }
@@ -31,7 +31,7 @@ public class Customer {
     private String validateEmail(String email) {
         if (email == null || !email.matches(
                 "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
-            throw new IllegalArgumentException(
+            throw new InvalidDomainDataException(
                     "Podany adres e-mail jest nieprawidłowy."
             );
         }
